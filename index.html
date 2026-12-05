@@ -6,7 +6,7 @@
 <title>Family Home Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{
   /* Layout: iPad-style home screen. Status bar on top, a column of widgets beside one large calendar card, and a glass dock at the bottom. */
@@ -451,6 +451,19 @@ li.done span{color:var(--text-2);text-decoration:line-through}
 <div class="standby" id="standby" aria-label="StandBy clock. Tap to return."><div class="sb-inner" id="sbInner"></div><p class="sb-hint">Tap anywhere to return</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+(function(){
+  function show(msg){
+    try{
+      var d=document.getElementById('fatal');
+      if(!d){d=document.createElement('div');d.id='fatal';d.style.cssText='position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:999;background:#1c1c1e;color:#fff;padding:1rem 1.2rem;border-radius:1rem;font:15px/1.45 -apple-system,Roboto,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(d);}
+      d.innerHTML='<b>Something went wrong on the home screen.</b><br>'+String(msg).replace(/[<>&]/g,'')+'<br><button style="margin-top:.6rem;background:#0a84ff;color:#fff;border:0;border-radius:.8rem;padding:.5rem 1rem;font:inherit" onclick="location.reload()">Reload</button>';
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){show(e.message||'Unknown error');});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&r.name==='TypeError'&&/fetch/i.test(r.message||''))return;show((r&&r.message)||'Unknown error');});
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -1121,6 +1134,7 @@ setInterval(()=>{
 },1000);
 setInterval(()=>{if(S.feedUrl)loadFeed(false);},10*6e4);
 setInterval(loadWeather,20*6e4);
+(function(){const n=new Date(),t=new Date(n);t.setHours(3,0,0,0);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>location.reload(),t-n);})();
 
 applyTheme();
 renderAll();
